@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASCII CAM — NEON NOIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <div class="grid-bg"></div>
+  <div class="start-logo">ASCII<em>PHOTOBOOTH</em></div>
+  <div class="start-sub">Realtime ASCIIfier photobooth</div>
+  <button id="start-btn">▶ &nbsp; INITIALIZE CAMERA</button>
+</div>
+
+<div class="app">
+
+  <!-- ── ASCII OUTPUT AREA ── -->
+  <div class="ascii-area">
+    <canvas id="ascii-canvas"></canvas>
+  </div>
+
+  <!-- ── SIDEBAR ── -->
+  <div class="sidebar">
+
+    <!-- Header -->
+    <div class="sb-header">
+      <div class="sb-logo">ASCII<em>CAM</em></div>
+      <div class="sb-meta">
+        <div class="live-pill"><div class="dot"></div> LIVE</div>
+      </div>
+    </div>
+
+    <!-- Clock -->
+    <div class="clock-display" id="clock">00:00:00</div>
+
+    <!-- Webcam preview -->
+    <div class="webcam-wrap">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="vc tl"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13 L1 1 L13 1" stroke="#ff2d78" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="vc tr"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13 L1 1 L13 1" stroke="#ff2d78" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="vc bl"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13 L1 1 L13 1" stroke="#ff2d78" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="vc br"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13 L1 1 L13 1" stroke="#ff2d78" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+
+    <!-- Density -->
+    <div class="sb-section"><span>Render</span></div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Density</span>
+      <input type="range" id="density-slider" min="200" max="300" value="160" step="10">
+      <span class="range-val" id="density-val">80</span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Font</span>
+      <input type="range" id="font-slider" min="5" max="14" value="8" step="1">
+      <span class="range-val" id="font-val">8</span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Charset</span>
+      <select id="charset-select">
+        <option value="standard">Standard</option>
+        <option value="blocks">Blocks</option>
+        <option value="minimal">Minimal</option>
+        <option value="extended">Extended</option>
+      </select>
+    </div>
+
+    <!-- Color Scheme -->
+    <div class="sb-section"><span>Color Scheme</span></div>
+    <div class="scheme-grid">
+
+      <button class="scheme-btn s-wb" data-scheme="wb">
+        <div class="scheme-swatch">
+          <span class="sw" style="background:#fff"></span>
+          <span class="sw" style="background:#888"></span>
+          <span class="sw" style="background:#000;border:1px solid #333"></span>
+        </div>
+        White &amp; Black
+      </button>
+
+      <button class="scheme-btn s-nn active" data-scheme="nn">
+        <div class="scheme-swatch">
+          <span class="sw" style="background:#ff2d78"></span>
+          <span class="sw" style="background:#cc99ff"></span>
+          <span class="sw" style="background:#00e5ff"></span>
+        </div>
+        Neon Noir
+      </button>
+
+      <button class="scheme-btn s-cc" data-scheme="cc">
+        <div class="scheme-swatch">
+          <span class="sw" style="background:#00aaff"></span>
+          <span class="sw" style="background:#6ac6e8"></span>
+          <span class="sw" style="background:#e8f4ff"></span>
+        </div>
+        Corpo Chrome
+      </button>
+
+      <button class="scheme-btn s-bg" data-scheme="bg">
+        <div class="scheme-swatch">
+          <span class="sw" style="background:#ff2233"></span>
+          <span class="sw" style="background:#cc6600"></span>
+          <span class="sw" style="background:#ffcc00"></span>
+        </div>
+        Blood &amp; Gold
+      </button>
+
+    </div>
+
+    <!-- Toggles -->
+    <div class="sb-section"><span>Options</span></div>
+    <div class="toggle-row">
+      <button class="tog pink" id="invert-btn">Invert</button>
+      <button class="tog cyan" id="color-btn">True RGB</button>
+    </div>
+
+    <!-- Snapshot -->
+    <div class="snap-row" style="margin-top:6px;">
+      <button class="snap-btn" id="snapshot-btn">⬇ &nbsp; Snapshot</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-block">
+      <div class="stat-row">
+        <span class="stat-key">FPS</span>
+        <span class="stat-val-pink" id="fps-counter">--</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-key">Cols</span>
+        <span class="stat-val-cyan" id="stat-cols">--</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-key">Rows</span>
+        <span class="stat-val-cyan" id="stat-rows">--</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-key">Scheme</span>
+        <span class="stat-val-pink" id="stat-scheme">NEON NOIR</span>
+      </div>
+    </div>
+
+  </div><!-- /sidebar -->
+</div><!-- /app -->
+
+<canvas id="capture-canvas"></canvas>
+
+<!-- Countdown overlay -->
+<div id="countdown-overlay" style="display:none; position:fixed; inset:0; z-index:400; align-items:center; justify-content:center; background:rgba(5,5,8,0.55); pointer-events:none;">
+    <div id="countdown-num" style="font-family:'Bebas Neue',sans-serif; font-size:220px; letter-spacing:8px; color:var(--pink); text-shadow:0 0 60px var(--glow-pink), 0 0 4px #fff; animation:pulse 1s ease-out;"></div>
+</div>
+<script>
+    const CHARSETS = {
+      standard: '@#S%?*+;:,. ',
+      blocks:   '█▓▒░ ',
+      minimal:  '@:. ',
+      extended: '$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,"^`\'. '
+    };
+    
+    const SCHEMES = {
+      wb: {
+        name: 'W&B', bg: '#050505',
+        ramp: [[10,10,10],[40,40,40],[80,80,80],[120,120,120],[160,160,160],[200,200,200],[220,220,220],[240,240,240],[255,255,255]]
+      },
+      nn: {
+        name: 'NEON NOIR', bg: '#050508',
+        ramp: [[255,20,80],[255,45,120],[220,60,180],[180,80,255],[140,100,255],[80,160,255],[0,200,255],[0,229,255],[232,232,255]]
+      },
+      cc: {
+        name: 'CORPO CHROME', bg: '#060a10',
+        ramp: [[5,20,40],[0,60,110],[0,100,180],[0,150,220],[30,180,240],[100,210,250],[170,225,255],[210,238,255],[240,248,255]]
+      },
+      bg: {
+        name: 'BLOOD & GOLD', bg: '#080400',
+        ramp: [[80,5,5],[160,10,10],[220,20,20],[255,34,51],[200,80,0],[220,120,0],[240,170,0],[255,204,0],[255,238,170]]
+      }
+    };
+    
+    function getBrightnessColor(b, ramp) {
+      const t = b * (ramp.length - 1);
+      const i = Math.floor(t);
+      const f = t - i;
+      const c0 = ramp[Math.min(i, ramp.length-1)];
+      const c1 = ramp[Math.min(i+1, ramp.length-1)];
+      return `rgb(${Math.round(c0[0]+(c1[0]-c0[0])*f)},${Math.round(c0[1]+(c1[1]-c0[1])*f)},${Math.round(c0[2]+(c1[2]-c0[2])*f)})`;
+    }
+    
+    let inverted  = false;
+    let colorMode = false;
+    let scheme    = 'nn';
+    let charSet   = CHARSETS.standard;
+    let fontSize  = 8;
+    let sampleCols = 160;
+    let lastTime = 0, fps = 0, frameCount = 0, fpsTimer = 0;
+    
+    const video       = document.getElementById('video');
+    const capCanvas   = document.getElementById('capture-canvas');
+    const capCtx      = capCanvas.getContext('2d', { willReadFrequently: true });
+    const asciiCanvas = document.getElementById('ascii-canvas');
+    const asciiCtx    = asciiCanvas.getContext('2d');
+    const asciiArea   = document.querySelector('.ascii-area');
+    
+    setInterval(() => {
+      document.getElementById('clock').textContent = new Date().toTimeString().slice(0,8);
+    }, 1000);
+    
+    document.getElementById('start-btn').addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+          audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+        document.getElementById('start-screen').style.display = 'none';
+        requestAnimationFrame(renderLoop);
+      } catch(e) {
+        alert('Camera access denied.\n\n' + e.message);
+      }
+    });
+    
+    const densitySlider = document.getElementById('density-slider');
+    const fontSlider    = document.getElementById('font-slider');
+    
+    densitySlider.addEventListener('input', e => {
+      sampleCols = +e.target.value;
+      document.getElementById('density-val').textContent = sampleCols;
+    });
+    fontSlider.addEventListener('input', e => {
+      fontSize = +e.target.value;
+      document.getElementById('font-val').textContent = fontSize;
+    });
+    document.getElementById('charset-select').addEventListener('change', e => {
+      charSet = CHARSETS[e.target.value];
+    });
+    
+    document.querySelectorAll('.scheme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.scheme-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        scheme = btn.dataset.scheme;
+        document.getElementById('stat-scheme').textContent = SCHEMES[scheme].name;
+        colorMode = false;
+        document.getElementById('color-btn').classList.remove('active');
+      });
+    });
+    
+    document.getElementById('invert-btn').addEventListener('click', function() {
+      inverted = !inverted;
+      this.classList.toggle('active', inverted);
+    });
+    
+    document.getElementById('color-btn').addEventListener('click', function() {
+      colorMode = !colorMode;
+      this.classList.toggle('active', colorMode);
+      if (colorMode) {
+        document.querySelectorAll('.scheme-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('stat-scheme').textContent = 'RGB';
+      } else {
+        document.querySelector(`.scheme-btn[data-scheme="${scheme}"]`).classList.add('active');
+        document.getElementById('stat-scheme').textContent = SCHEMES[scheme].name;
+      }
+    });
+    
+    // ── Snapshot with countdown ──────────────────────────────────────
+    document.getElementById('snapshot-btn').addEventListener('click', () => {
+      const overlay = document.getElementById('countdown-overlay');
+      const numEl   = document.getElementById('countdown-num');
+      let count = 3;
+    
+      const restart = (text, anim) => {
+        numEl.textContent = text;
+        numEl.style.animation = 'none';
+        void numEl.offsetWidth;
+        numEl.style.animation = anim;
+      };
+    
+      overlay.style.display = 'flex';
+      overlay.style.animation = 'none';
+      restart(count, 'pulse 1s ease-out forwards');
+    
+      const tick = setInterval(() => {
+        count--;
+        if (count > 0) {
+          restart(count, 'pulse 1s ease-out forwards');
+        } else {
+            clearInterval(tick);
+            numEl.textContent = '';
+            overlay.style.animation = 'none';
+            void overlay.offsetWidth;
+            overlay.style.animation = 'flash 0.5s ease-out forwards';
+
+            // capture at peak flash
+
+            setTimeout(() => {
+            // stamp current frame into a fresh canvas so render loop can't clobber it
+            const snap = document.createElement('canvas');
+            snap.width  = asciiCanvas.width;
+            snap.height = asciiCanvas.height;
+            snap.getContext('2d').drawImage(asciiCanvas, 0, 0);
+
+            snap.toBlob(blob => {
+                const url  = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href     = url;
+                link.download = `ascii-${scheme}-${Date.now()}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }, 'image/png');
+            }, 200);
+        }
+      }, 1000);
+    });
+
+    
+    // ── Render loop ──────────────────────────────────────────────────
+    function renderLoop(ts) {
+      requestAnimationFrame(renderLoop);
+      if (ts - lastTime < 1000/30) return;
+      const delta = ts - lastTime;
+      lastTime = ts;
+    
+      frameCount++;
+      fpsTimer += delta;
+      if (fpsTimer >= 500) {
+        fps = Math.round(frameCount / (fpsTimer/1000));
+        document.getElementById('fps-counter').textContent = fps;
+        frameCount = 0; fpsTimer = 0;
+      }
+    
+      if (!video.videoWidth) return;
+    
+      const aspect = video.videoHeight / video.videoWidth;
+      const sampleRows = Math.round(sampleCols * aspect * 0.48);
+    
+      capCanvas.width  = sampleCols;
+      capCanvas.height = sampleRows;
+    
+      capCtx.save();
+      capCtx.translate(sampleCols, 0);
+      capCtx.scale(-1, 1);
+      capCtx.drawImage(video, 0, 0, sampleCols, sampleRows);
+      capCtx.restore();
+    
+      const imageData = capCtx.getImageData(0, 0, sampleCols, sampleRows);
+      const pixels = imageData.data;
+    
+      const areaW = asciiArea.clientWidth;
+      const areaH = asciiArea.clientHeight;
+    
+      const scaledFontSize = Math.floor(Math.min(
+        areaW / sampleCols / 0.6,
+        areaH / sampleRows / 1.18
+      ));
+      const lineH = Math.floor(scaledFontSize * 1.18);
+      const charW = Math.floor(scaledFontSize * 0.6);
+    
+      const canvasW = sampleCols * charW;
+      const canvasH = sampleRows * lineH;
+    
+      asciiCanvas.width  = canvasW;
+      asciiCanvas.height = canvasH;
+      asciiCanvas.style.width  = canvasW + 'px';
+      asciiCanvas.style.height = canvasH + 'px';
+    
+      const s = SCHEMES[scheme];
+      asciiCtx.fillStyle = s.bg;
+      asciiCtx.fillRect(0, 0, canvasW, canvasH);
+      asciiCtx.font = `${scaledFontSize}px "Share Tech Mono", monospace`;
+      asciiCtx.textBaseline = 'top';
+    
+      const len = charSet.length - 1;
+    
+      for (let row = 0; row < sampleRows; row++) {
+        for (let col = 0; col < sampleCols; col++) {
+          const idx = (row * sampleCols + col) * 4;
+          const r = pixels[idx], g = pixels[idx+1], b = pixels[idx+2];
+          let brightness = (0.299*r + 0.587*g + 0.114*b) / 255;
+          if (inverted) brightness = 1 - brightness;
+    
+          const ch = charSet[Math.floor(brightness * len)] || ' ';
+    
+          asciiCtx.fillStyle = colorMode
+            ? `rgb(${r},${g},${b})`
+            : getBrightnessColor(brightness, s.ramp);
+    
+          asciiCtx.fillText(ch, col * charW, row * lineH);
+        }
+      }
+    
+      document.getElementById('stat-cols').textContent = sampleCols;
+      document.getElementById('stat-rows').textContent = sampleRows;
+    }
+</script>
+</body>
+</html>
